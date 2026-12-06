@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<shelfDocument>
+  <toolshelf name="krm_launcher" label="Launcher">
+    <memberTool name="krm_show_shot_env"/>
+  </toolshelf>
+
+  <tool name="krm_show_shot_env" label="Shot Env" icon="MISC_python">
+    <script scriptType="python"><![CDATA[
+import hou
+
+keys = ["PROJ", "SEQ", "SHOT", "JOB", "HIP", "HSITE"]
+hou.ui.displayMessage("\n".join("{} = {}".format(k, hou.getenv(k)) for k in keys),
+                      title="Shot Environment")
+]]></script>
+  </tool>
+</shelfDocument>

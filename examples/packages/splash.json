@@ -1,0 +1,5 @@
+{
+  "env": [
+    {"HOUDINI_SPLASH_FILE": "$HSITE/assets/splash/splash.png"}
+  ]
+}

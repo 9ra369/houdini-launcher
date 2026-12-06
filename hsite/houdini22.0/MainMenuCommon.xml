@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mainMenu>
+  <menuBar>
+    <subMenu id="krm_launcher_menu">
+      <label>Launcher</label>
+
+      <scriptItem id="krm_launcher_show_env">
+        <label>Show Shot Env</label>
+        <scriptCode><![CDATA[
+import hou
+
+keys = ["PROJ", "SEQ", "SHOT", "JOB", "HIP", "HSITE"]
+hou.ui.displayMessage("\n".join("{} = {}".format(k, hou.getenv(k)) for k in keys),
+                      title="Shot Environment")
+]]></scriptCode>
+      </scriptItem>
+
+      <scriptItem id="krm_launcher_open_hip_dir">
+        <label>Open $HIP Folder</label>
+        <scriptCode><![CDATA[
+import os
+import hou
+
+os.startfile(hou.getenv("HIP"))
+]]></scriptCode>
+      </scriptItem>
+    </subMenu>
+  </menuBar>
+</mainMenu>

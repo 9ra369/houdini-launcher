@@ -1,0 +1,10 @@
+{
+  "env": [
+    {"PROJ_ROOT": [
+      {"houdini_os == 'windows'": "D:/Projects/Work"},
+      {"houdini_os != 'windows'": "/mnt/projects/work"}
+    ]},
+    {"SCALE_FACTOR": "0.01"}
+  ],
+  "hpath": "$PROJ_ROOT/$PROJ/tools/houdini"
+}

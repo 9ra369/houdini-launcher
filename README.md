@@ -2,14 +2,20 @@
 
 Houdini を起動する前に GUI で開くショット（PROJ / SEQ / SHOT）を選び、環境変数を設定した状態で Houdini を起動する、個人用の簡易ランチャーです。Houdini Apprentice でも動作します。
 
+## まず試す
+
+`Launcher.bat` をダブルクリックしてください。GUI が開くので、サンプルプロジェクト `LCH` のシーケンスとショットを選んで **Launch Houdini** を押すと、Houdini が起動します。
+
+![Launcher](docs/images/launcher.png)
+
 ## 構成
 
 ```text
 houdini_launcher/
-├── launcher/
+├── Launcher.bat             ← これをダブルクリック（GUI が開く）
+├── launcher/                ← ランチャーの中身（直接触らなくて OK）
 │   ├── launcher_gui.py      ← ショットを選ぶ GUI（Python / tkinter）
-│   ├── launch_shot.bat      ← 環境変数を設定して Houdini を起動
-│   ├── start_launcher.bat   ← GUI をダブルクリックで開く用
+│   ├── launch_shot.bat      ← 環境変数を設定して Houdini を起動（GUI から呼ばれる）
 │   └── config.json          ← プロジェクトの置き場所と Houdini のバージョン
 ├── projects/                ← プロジェクトの置き場所（サンプル：LCH）
 │   └── LCH/work/seq010/
@@ -17,8 +23,8 @@ houdini_launcher/
 │       └── sh020/scenefiles/houdini/
 ├── hsite/                   ← $HSITE（ランチャーが自動で設定）
 │   ├── houdini22.0/
-│   │   ├── MainMenuCommon.xml   ← メニュー「Launcher」
-│   │   ├── toolbar/             ← シェルフ「Launcher」
+│   │   ├── MainMenuCommon.xml   ← メニュー「Advent」
+│   │   ├── toolbar/             ← シェルフ「Advent」
 │   │   ├── packages/            ← packages（JSON）を置く場所
 │   │   ├── scripts/
 │   │   └── otls/                ← HDA
@@ -30,7 +36,7 @@ houdini_launcher/
 
 - Windows
 - Houdini（Apprentice / Indie / FX）
-- Python 3（GUI を使う場合。PATH に `pythonw` が通っていること）
+- Python 3（PATH に `pythonw` が通っていること）
 
 ## セットアップ
 
@@ -51,12 +57,14 @@ houdini_launcher/
 
 ### GUI から起動する
 
-`launcher/start_launcher.bat` をダブルクリックし、PROJ / SEQ / SHOT を選んで **Launch Houdini** を押します。
+`Launcher.bat` をダブルクリックし、PROJ / SEQ / SHOT を選んで **Launch Houdini** を押します。
 
 - 一覧には `proj_root` 以下の既存フォルダが表示されます。
 - コンボボックスに直接入力すれば、新しいショットも指定できます（フォルダは自動で作られます）。
 
 ### コマンドから起動する
+
+GUI を使わず、コマンドプロンプトから直接起動することもできます。
 
 ```bat
 launcher\launch_shot.bat LCH seq010 sh010
@@ -70,6 +78,7 @@ launcher\launch_shot.bat LCH seq010 sh010
 | `JOB` | `<proj_root>/LCH` |
 | `HSITE` | `<このリポジトリ>/hsite` |
 | `HOUDINI_HIP_DEFAULT_NAME` | `LCH_seq010_sh010_v001.hip` |
+| `HOUDINI_SPLASH_MESSAGE` | `PROJ=LCH   SEQ=seq010   SHOT=sh010`（スプラッシュ画面に表示） |
 
 Houdini は次のフォルダで起動するため、保存前の `$HIP` もこのフォルダになります。
 
@@ -79,16 +88,26 @@ Houdini は次のフォルダで起動するため、保存前の `$HIP` もこ�
 
 ## Houdini 内での確認
 
-- メニューの **Launcher > Show Shot Env** で、現在の環境変数を確認できます。
-- シェルフ「Launcher」は、シェルフの `+` ボタンから追加してください。
+![Menu and Shelf](docs/images/menu_shelf.png)
+
+- メニューの **Advent > Show Shot Env** で、現在の環境変数を確認できます。
+- シェルフ「Advent」は、シェルフの `+` ボタンから追加してください。
+  - **OUT Null**：選択した Null ノードを `OUT_<今いるネットワークの名前>` にリネームします（`scripts/python/krm_rename_out_null.py`）。
+  - **Shot Env**：現在の環境変数を表示します。
 
 ## packages の例
 
 `examples/packages/` に記述例があります。使う場合は `hsite/houdini22.0/packages/` にコピーしてください。
 
-- `splash.json`：スプラッシュ画像を変更します（`hsite/assets/splash/splash.png` を用意してください）。
+- `splash.json`：スプラッシュ画像を変更します。`hsite/houdini22.0/packages/` に設定済みで、起動時に `hsite/assets/splash/splash.png`（Advent Calendar 用の画像）が表示されます。
 - `26_Sample.json`：OS ごとのパスの切り替えと、`hpath` によるツールフォルダの追加の例です。
 
 ## 参考
 
 - [Houdini Workflowについて - FX HACK](https://shoheiokazaki.github.io/FXHACK/posts/2021-04-29/)
+
+## ライセンス
+
+[MIT No Attribution（MIT-0）](LICENSE)
+
+クレジット表記なしで、自由に使用・改変・再配布できます。これを土台に、AI を使って自分に合ったランチャーに作り替えてみてください。

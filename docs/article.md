@@ -34,6 +34,11 @@ File ノードや ROP の出力パスに、最初から `$HIP` が入ってい�
 - **バージョンやプラグインの固定**：プロジェクトごとに Houdini のバージョンやレンダラーを揃えられる
 - **パスの規則を統一できる**：人によって保存場所がばらばら、という事故を防げる
 
+プロダクションでは、プロジェクトごとにバッチファイルが用意されていて、それを GUI から選んで起動する形がよく使われます。アーティストはプロジェクトを選んでボタンを押すだけで、Houdini のバージョン・プロジェクトのパス・レンダラーなどが揃った状態で作業を始められます。
+
+<!-- 画像：プロダクションでのランチャーの構成（docs/images/production_launcher.png を Qiita にアップロードして差し替え） -->
+![プロダクションでのランチャーの構成](docs/images/production_launcher.png)
+
 #### 例
 
 例えば、1つのシーケンス内に10ショットあったとします。
@@ -48,8 +53,8 @@ seq010/
 それぞれのショットで、キャッシュやファイルは異なります。こんなとき、ランチャーで環境変数を設定しておけば、指定したショットに応じて、意識しなくても自動的に決まった場所・決まった名前で hip ファイルが保存されます。
 
 ```text
-sh010 で起動 → D:/Projects/Work/26_Sample/work/seq010/sh010/scenefiles/houdini/26_Sample_seq010_sh010_v001.hip
-sh020 で起動 → D:/Projects/Work/26_Sample/work/seq010/sh020/scenefiles/houdini/26_Sample_seq010_sh020_v001.hip
+sh010 で起動 → D:/Projects/Work/LCH/work/seq010/sh010/scenefiles/houdini/LCH_seq010_sh010_v001.hip
+sh020 で起動 → D:/Projects/Work/LCH/work/seq010/sh020/scenefiles/houdini/LCH_seq010_sh020_v001.hip
 ```
 
 パスを手で書き換える必要がないので、別のショットに上書きしてしまうようなヒューマンエラーも防げます。
@@ -121,9 +126,9 @@ HDAもバージョンによって互換性が変わります。21で作ったHDA
 例えば、Houdini のシミュレーション系ノードは「1グリッド＝1m」を前提にしています。ほかのソフトから cm 単位のデータを持ってくることが多いなら、スケール係数を変数にしておけば、毎回値を思い出す必要がなくなります。
 
 ```text
-PROJ=26_Sample
+PROJ=LCH
 SCALE_FACTOR=0.01
-OCIO=D:/Projects/Work/26_Sample/config/ocio/config.ocio
+OCIO=D:/Projects/Work/LCH/config/ocio/config.ocio
 ```
 
 `OCIO` を設定しておくと、プロジェクトごとのカラーマネジメント設定を Houdini に読み込ませられます。
@@ -140,12 +145,12 @@ https://shoheiokazaki.github.io/FXHACK/posts/2021-04-29/
 
 <!-- 画像：プロジェクトのフォルダ構成 -->
 
-```bat:26_Sample.bat
+```bat:LCH.bat
 @echo off
 
 set "HSITE=C:/Users/yourname/Documents/hsite"
-set "JOB=D:/Projects/Work/26_Sample"
-set "HOUDINI_HIP_DEFAULT_NAME=26_Sample_v001.hip"
+set "JOB=D:/Projects/Work/LCH"
+set "HOUDINI_HIP_DEFAULT_NAME=LCH_v001.hip"
 
 cd /d "%JOB%"
 
@@ -181,7 +186,7 @@ start "" "C:\Program Files\Side Effects Software\Houdini 22.0.368\bin\houdini.ex
 コマンドプロンプトで次のように実行すると、そのショットのフォルダが `$HIP` になった状態で Houdini が起動します。
 
 ```text
-launch_shot.bat 26_Sample seq010 sh020
+launch_shot.bat LCH seq010 sh020
 ```
 
 :::note warn
@@ -195,7 +200,7 @@ launch_shot.bat 26_Sample seq010 sh020
 ランチャーを使わない場合は、書き出すたびに出力パスをフルパスで入力することになります。
 
 ```text
-D:/Projects/Work/26_Sample/geo/building_A_v001.obj
+D:/Projects/Work/LCH/geo/building_A_v001.obj
 ```
 
 ランチャーから起動していれば、`$JOB` がすでに設定されているので、こう書くだけで済みます。
@@ -209,6 +214,14 @@ $JOB/geo/building_A_v001.obj
 <!-- 画像：ROPの出力パスに $JOB が入っている様子 -->
 
 ## シェルフ・メニュー・packages
+
+`$HSITE` は、個人で作業するなかでも、どのプロジェクトにも共通するものを入れておくフォルダです。つまり、**グローバルなもの用のフォルダ**です。
+
+メニューバーに入れておきたいツールや、シェルフに登録しておきたいスクリプトなどをここに置いておけば、ランチャー経由で起動したときに、Houdiniが自動的に読み込んでくれます。
+
+:::note info
+`HSITE` が指すフォルダの名前（今回は `hsite`）は自由に決めて大丈夫です。ただし、その中の `houdini22.0` は、Houdiniが探しに行く名前なのでバージョンに合わせる必要があります。
+:::
 
 `$HSITE/houdini22.0` の中はこのようになっています。
 
@@ -245,32 +258,13 @@ houdini22.0/
 
 <!-- TODO: 瀧さんのブログのリンク -->
 
-### OSごとに値を切り替える
-
-packages では条件分岐も書けます。Windows と Linux でドライブのパスが違う場合も、1つの JSON で対応できます。
-
-```json:26_Sample.json
-{
-  "env": [
-    {"PROJ": "26_Sample"},
-    {"PROJ_ROOT": [
-      {"houdini_os == 'windows'": "D:/Projects/Work"},
-      {"houdini_os != 'windows'": "/mnt/projects/work"}
-    ]}
-  ],
-  "hpath": "$PROJ_ROOT/$PROJ/tools/houdini"
-}
-```
-
-`hpath` に書いたフォルダは `HOUDINI_PATH` に追加されるので、プロジェクト専用の HDA やシェルフを置いておけます。
-
 ### 設定を1か所にまとめる
 
 メインの JSON はプロジェクトフォルダに置き、各ユーザーの `packages` フォルダには、その場所を指すだけの JSON を置く方法もあります。
 
-```json:26_Sample_user.json
+```json:LCH_user.json
 {
-  "package_path": "D:/Projects/Work/26_Sample/tools/houdini/packages"
+  "package_path": "D:/Projects/Work/LCH/tools/houdini/packages"
 }
 ```
 
@@ -284,13 +278,11 @@ packages では条件分岐も書けます。Windows と Linux でドライブ�
 
 最初にこうした環境を整えておくと手入力が減り、制作に集中しやすくなります。ぜひ自分の環境でも試してみてください。
 
-また、今回は個人用の構成ですが、応用すれば会社やチームでもそのまま使える形に広げられます。例えば、`HSITE` を共有サーバー上のフォルダに向ければ、全員が同じシェルフ・メニュー・HDAを使えるようになります。さらにランチャーをプロジェクトごとに配布すれば、メンバー全員が同じ環境変数でHoudiniを起動できます。
-
 次回は、新規プロジェクト名からランチャーを自動生成する部分を作っていきます。
 
 ## 公開しているツール
 
-この記事のために作った簡易版のツールを公開しています。興味があれば使ってみてください。詳しい使い方は README を見てください。
+この記事のために作った簡易版のツールを公開しています。`Launcher.bat` をダブルクリックすると GUI が開き、サンプルプロジェクト `LCH` のショットを選んで Houdini を起動できます（Python 3 が必要です）。ライセンスは MIT-0 なので、クレジット表記なしで自由に改変できます。これを土台に、AI を使って自分に合ったランチャーに作り替えてみてください。詳しい使い方は README を見てください。
 
 <!-- TODO: ツールのリンク -->
 

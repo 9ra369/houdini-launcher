@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <shelfDocument>
-  <toolshelf name="krm_launcher" label="Launcher">
+  <toolshelf name="krm_advent" label="Advent">
+    <memberTool name="krm_rename_out_null"/>
     <memberTool name="krm_show_shot_env"/>
   </toolshelf>
+
+  <tool name="krm_rename_out_null" label="OUT Null" icon="SOP_null">
+    <script scriptType="python"><![CDATA[
+import krm_rename_out_null
+krm_rename_out_null.run()
+]]></script>
+  </tool>
 
   <tool name="krm_show_shot_env" label="Shot Env" icon="MISC_python">
     <script scriptType="python"><![CDATA[

@@ -30,6 +30,9 @@ set "SCENE_DIR=%JOB%\work\%SEQ%\%SHOT%\scenefiles\houdini"
 set "JOB=%JOB:\=/%"
 set "HOUDINI_HIP_DEFAULT_NAME=%PROJ%_%SEQ%_%SHOT%_v001.hip"
 
+rem Show the selected shot on the splash screen
+set "HOUDINI_SPLASH_MESSAGE=PROJ=%PROJ%   SEQ=%SEQ%   SHOT=%SHOT%"
+
 set "HOUDINI_EXE=C:\Program Files\Side Effects Software\Houdini %HOUDINI_VERSION%\bin\houdini.exe"
 if not exist "%HOUDINI_EXE%" (
     echo Houdini not found: %HOUDINI_EXE%

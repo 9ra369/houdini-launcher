@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <mainMenu>
   <menuBar>
-    <subMenu id="krm_launcher_menu">
-      <label>Launcher</label>
+    <subMenu id="krm_advent_menu">
+      <label>Advent</label>
 
-      <scriptItem id="krm_launcher_show_env">
+      <scriptItem id="krm_advent_show_env">
         <label>Show Shot Env</label>
         <scriptCode><![CDATA[
 import hou
@@ -15,7 +15,7 @@ hou.ui.displayMessage("\n".join("{} = {}".format(k, hou.getenv(k)) for k in keys
 ]]></scriptCode>
       </scriptItem>
 
-      <scriptItem id="krm_launcher_open_hip_dir">
+      <scriptItem id="krm_advent_open_hip_dir">
         <label>Open $HIP Folder</label>
         <scriptCode><![CDATA[
 import os
